@@ -1,5 +1,6 @@
 package org.cytoscape.massql.app.run;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -79,8 +80,11 @@ public final class NodeColumns {
      * columns -- so re-running "a" leaves the columns of a query named "ab" alone.
      */
     public static void removeStaleColumns(CyTable table, String queryName, Set<String> keeping) {
-        String owned = resultColumn(queryName);
-        String prefix = owned + "_";
+        Set<String> owned = new HashSet<>();
+        owned.add(key(resultColumn(queryName)));
+        for (ResultAttribute attribute : ResultAttribute.derivableAttributes()) {
+            owned.add(key(derivedColumn(queryName, attribute)));
+        }
         Set<String> kept = keeping.stream().map(NodeColumns::key).collect(Collectors.toSet());
 
         for (CyColumn column : List.copyOf(table.getColumns())) {
@@ -88,9 +92,7 @@ public final class NodeColumns {
             String key = key(name);
             // The marker column belongs to no single query, and a reserved name keeps any query
             // from claiming it -- but a column left by an earlier version is guarded here too.
-            boolean ours =
-                    !key.equals(key(QUERIES_COLUMN))
-                            && (key.equals(key(owned)) || key.startsWith(key(prefix)));
+            boolean ours = !key.equals(key(QUERIES_COLUMN)) && owned.contains(key);
             if (ours && !kept.contains(key) && !column.isImmutable()) {
                 table.deleteColumn(name);
             }
