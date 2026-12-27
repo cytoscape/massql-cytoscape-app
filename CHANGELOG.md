@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Running a query no longer deletes the columns of another query whose name continues with an
+  underscore. Running `bile` removed everything `bile_acid` had written.
+
 ## [0.0.3] - 2026-08-27
 
 ### Added

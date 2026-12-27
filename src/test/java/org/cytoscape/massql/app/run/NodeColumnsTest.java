@@ -109,6 +109,16 @@ class NodeColumnsTest {
         assertEquals(List.of("MASSQL::bile", "MASSQL::bile_acid"), remaining());
     }
 
+    /** An underscore is common in a query name, so it does not mark a column as derived. */
+    @Test
+    void aQueryDoesNotOwnAnotherWhoseNameContinuesWithAnUnderscore() {
+        given("MASSQL::bile", "MASSQL::bile_tic", "MASSQL::bile_acid", "MASSQL::bile_acid_tic");
+
+        NodeColumns.removeStaleColumns(table, "bile", Set.of());
+
+        assertEquals(List.of("MASSQL::bile_acid", "MASSQL::bile_acid_tic"), remaining());
+    }
+
     @Test
     void theMarkerColumnIsAListOfStrings() {
         NodeColumns.ensureQueriesColumn(table);
