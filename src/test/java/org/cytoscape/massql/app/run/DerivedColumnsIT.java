@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.cytoscape.event.CyEventHelper;
 import org.cytoscape.event.DummyCyEventHelper;
@@ -257,15 +259,16 @@ class DerivedColumnsIT {
     }
 
     /** Ownership is matched exactly, so a query whose name merely starts the same is untouched. */
-    @Test
-    void aRerunLeavesAnotherQuerysColumnsAlone() {
+    @ParameterizedTest(name = "[{0}]")
+    @ValueSource(strings = {"qq", "q_2"})
+    void aRerunLeavesAnotherQuerysColumnsAlone(String other) {
         nodeWithScan(2);
 
         runner.run(
                 new MassqlRunRequest(
                         TestFixtures.require("fixtures/micro/micro.mgf"),
                         MATCHES_EVERY_SCAN,
-                        "qq",
+                        other,
                         "scan",
                         true,
                         List.of(ResultAttribute.BASE_PEAK_I),
@@ -278,8 +281,8 @@ class DerivedColumnsIT {
         derive(List.of(ResultAttribute.TIC));
 
         assertNull(nodeTable.getColumn("MASSQL::q_base_peak_i"), "this query's column went");
-        assertNotNull(nodeTable.getColumn("MASSQL::qq"), "the other query's did not");
-        assertNotNull(nodeTable.getColumn("MASSQL::qq_base_peak_i"));
+        assertNotNull(nodeTable.getColumn("MASSQL::" + other), "the other query's did not");
+        assertNotNull(nodeTable.getColumn("MASSQL::" + other + "_base_peak_i"));
     }
 
     @Test
